@@ -107,6 +107,18 @@ class CatalogService:
                 return patient
         return None
 
+    def sensor_in_use(self, sensor_id, except_chat_id=None):
+        # True if another patient already has this sensorID (case and spaces ignored, "N/A" = no sensor)
+        wanted = str(sensor_id or "").strip().lower()
+        if not wanted or wanted == "n/a":
+            return False
+        for patient in self.data.get("patients", []):
+            if except_chat_id is not None and str(patient.get("chatID")) == str(except_chat_id):
+                continue
+            if str(patient.get("sensorID") or "").strip().lower() == wanted:
+                return True
+        return False
+
 
     def config(self, service_name = None):
         # MQTT broker configuration and REST endpoints of the microservices
@@ -467,6 +479,9 @@ class CatalogService:
                 if p.get("chatID") == chat_id:
                     return "Patient with this ID alreay exist"
 
+            # One sensor per patient: a shared sensorID would mix readings, alerts and channels
+            if self.sensor_in_use(sensor_id):
+                raise cherrypy.HTTPError(409, f"Sensor {sensor_id} is already used by another patient")
 
             new_patient = {
                 "chatID": chat_id,
@@ -669,6 +684,9 @@ class CatalogService:
             change_body = cherrypy.request.body.read()
             change_body = json.loads(change_body)
             chatID = int(change_body["chatID"])
+
+            if "sensorID" in change_body and self.sensor_in_use(change_body["sensorID"], except_chat_id=chatID):
+                raise cherrypy.HTTPError(409, f"Sensor {change_body['sensorID']} is already used by another patient")
 
             found = False
             for patient in self.data["patients"]:

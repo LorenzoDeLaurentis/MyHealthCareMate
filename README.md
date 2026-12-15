@@ -37,11 +37,46 @@ docker compose down                                     # stop and remove the co
 
 | What                                                   | Where                                                                                                                     |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Clinician portal                                       | http://localhost:1880/dashboard (log in with `username` / `password` of a doctor in `database.json` → `doctors`) |
-| Node-RED editor                                        | http://localhost:1880                                                                                                     |
-| Appointment calendar                                   | http://localhost:5000                                                                                                     |
-| Catalog / Sensor Connector / ThingSpeak forwarder REST | http://localhost:8080, :5003, :5004                                                                                       |
-| Telegram bot                                           | the bot set in `conf.json`: send `/start` to register as a patient                                                    |
+| Clinician portal                                       | http://localhost:1880/dashboard (doctor login, see [Access and credentials](#access-and-credentials))                    |
+| Node-RED editor                                        | http://localhost:1880 (no login)                                                                                          |
+| Appointment calendar                                   | http://localhost:5000 (no login)                                                                                          |
+| Catalog / Sensor Connector / ThingSpeak forwarder REST | http://localhost:8080, :5003, :5004 (no authentication)                                                                   |
+| Telegram bot                                           | [@MyHealthCareMateBot](https://t.me/MyHealthCareMateBot): send `/start` to register as a patient                         |
+| ThingSpeak charts                                      | `https://thingspeak.com/channels/<channel_id>` (public channels; link also in the bot's *Stats*)                         |
+
+### Access and credentials
+
+**Clinician portal** (http://localhost:1880/dashboard): the login page checks
+username and password against the catalog (`POST /login_doctor`, data in
+`database.json` → `doctors`). Each doctor sees only their own patients.
+
+| Doctor        | Username       | Password | Patients                                                                                       |
+| ------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| Luca Bianco   | `luca.bianco`  | `luca`   | sensor01, sensor04, sensor05, sensor07, sensor08 (Cheban, Moretti, Maldini, De Laurentis, Grassi) |
+| Matteo Rossi  | `matteo.rossi` | `matteo` | sensor02, sensor03, sensor06, sensor09 (Costamagna, Giordano, Tommasi, Scalzo)                  |
+
+**Telegram bot** ([@MyHealthCareMateBot](https://t.me/MyHealthCareMateBot),
+token in `conf.json`): it works only while the `telegram-bot` container is
+running. Send `/start` and answer the questions:
+
+1. name and surname;
+2. date of birth (`DD-MM-YYYY`);
+3. doctor: exactly `Luca Bianco` or `Matteo Rossi` (case is ignored);
+4. sensor: a sensorID **not used by another patient** (`sensor01`–`sensor09`
+   are taken). The bot suggests the first free one (e.g. `sensor10`); if the
+   sensor is already taken it answers *"Sensor sensor01 is already used by
+   another patient. Write another sensor name (e.g. sensor10):"* and asks again.
+   Case and spaces are ignored (`Sensor10` → `sensor10`).
+
+The Sensor Connector starts the new simulated device within 60 s, and the
+patient appears in the doctor's portal. A chat already in `database.json` is
+recognised and goes straight to the menu.
+
+**Other services:** the Node-RED editor, the calendar, the REST APIs and the
+MQTT broker (`localhost:1883`, anonymous) need no credentials. ThingSpeak
+channels are created as public on the doctor's ThingSpeak account (user API
+key in `database.json` → `doctors` → `thingspeak`); each patient's channel ID
+and write key are in `database.json` → `patients` → `thingspeak`.
 
 Notes:
 
@@ -105,7 +140,8 @@ mounted from the project folder, so data survives restarts. Main endpoints:
   in the last 120 s).
 - **Patients:** `GET /get_all_patients`, `/search_patient?chatID=`,
   `/patient_by_sensor?sensorID=`, `/patients`, `POST /add_patient` (default
-  thresholds + ThingSpeak channel), `PUT /update_general_info`,
+  thresholds + ThingSpeak channel), `PUT /update_general_info` (both answer
+  `409` if the sensorID belongs to another patient: one sensor per patient),
   `PUT /update_clinical_profile` (condition + thresholds), `DELETE /delete_patient/<chatID>`.
 - **Thresholds and prescriptions:** `GET /get_thresholds`, `GET /get_reminders`,
   `POST /add_reminder`, `PUT /update_reminder/<chatID>`, `DELETE /delete_reminder/<chatID>`, `DELETE /delete_all_reminders`.
@@ -341,7 +377,8 @@ Boolean variables accept `1`, `true`, `yes`. The `MQTT_BROKER_*` and
 ### Credentials
 
 `conf.json` contains the team's demo Telegram bot token, and `database.json`
-contains ThingSpeak keys and doctor logins in clear text. The repository is
+contains ThingSpeak keys and doctor logins in clear text (the logins are listed
+in [Access and credentials](#access-and-credentials)). The repository is
 private; the keys should be revoked or replaced before sharing the code elsewhere.
 
 ### Known limitations

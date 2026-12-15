@@ -298,6 +298,27 @@ class PatientMonitoringBot:
         elif message_text in self.commands:
             self.manage_action(chatID, self.commands[message_text])
 
+    def sensors_used_by_others(self, chatID):
+        # sensorIDs (lowercase) of every other patient in the catalog
+        res = requests.get(f"{self.catalog_url}/get_all_patients", timeout=5)
+        res.raise_for_status()
+        return {str(p.get("sensorID") or "").strip().lower()
+                for p in res.json()
+                if str(p.get("chatID")) != str(chatID) and p.get("sensorID")}
+
+    def first_free_sensor(self, used):
+        n = 1
+        while f"sensor{n:02d}" in used:
+            n += 1
+        return f"sensor{n:02d}"
+
+    def sensor_taken_message(self, sensor_id, used):
+        free = self.first_free_sensor(used)
+        if not sensor_id:
+            return f"Write the name of your sensor (e.g. {free}):"
+        return (f"Sensor {sensor_id} is already used by another patient.\n"
+                f"Write another sensor name (e.g. {free}):")
+
     def manage_registration(self, chatID, text):
         state = self.pending_registrations[chatID]
         if state["step"] == 1:
@@ -322,10 +343,26 @@ class PatientMonitoringBot:
                 self.bot.sendMessage(chatID, f"Doctor not found. Available doctors: {names}\nWhat is your doctor name? (name and surname)")
                 return
             state["doctor"] = doctor["name"]
-            self.bot.sendMessage(chatID, "Name of your biomedical sensor (es. sensor01):")
+            try:
+                example = self.first_free_sensor(self.sensors_used_by_others(chatID))
+            except Exception as e:
+                print(f"[sensor check] {type(e).__name__}: {e}")
+                example = "sensor10"
+            self.bot.sendMessage(chatID, f"Name of your biomedical sensor (e.g. {example}):")
             state["step"] = 4
         elif state["step"] == 4:
-            state["sensor_id"] = text
+            sensor_id = text.strip().lower()
+            # One sensor per patient: if it is taken, ask again (the catalog also refuses it with 409)
+            try:
+                used = self.sensors_used_by_others(chatID)
+            except Exception as e:
+                print(f"[sensor check] {type(e).__name__}: {e}")
+                self.bot.sendMessage(chatID, f"Error connecting to the catalog ({type(e).__name__}). Write the sensor name again:")
+                return
+            if not sensor_id or sensor_id in used:
+                self.bot.sendMessage(chatID, self.sensor_taken_message(sensor_id, used))
+                return
+            state["sensor_id"] = sensor_id
             new_user = {
                 "chatID": chatID,
                 "name": state["fullname"],
@@ -345,6 +382,10 @@ class PatientMonitoringBot:
 
                 if res.status_code == 200:
                     self.bot.sendMessage(chatID, ok_msg)
+                elif res.status_code == 409:
+                    # taken by another patient in the meantime: stay on this step
+                    self.bot.sendMessage(chatID, self.sensor_taken_message(sensor_id, self.sensors_used_by_others(chatID)))
+                    return
                 else:
                     print(f"Registration failed: {res.status_code} {res.text}")
                     self.bot.sendMessage(chatID, "Error saving profile. Try again.")
