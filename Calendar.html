@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Appointment Calendar</title>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        #calendar {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    
+    <div id='calendar'></div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridWeek', 
+
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'timeGridWeek,timeGridDay,dayGridMonth'
+                },
+        
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    fetch('http://localhost:5000/appointments?_=' + Date.now(), { cache: 'no-store' })
+                    .then(function(response) { return response.json(); })
+                    .then(function(data) { successCallback(data); })
+                    .catch(function(err) { failureCallback(err); });
+                },
+                // 24-hour format, no a/p marker
+                eventTimeFormat: {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                },
+
+                eventClick: function(info){
+                    var details = info.event.extendedProps;
+
+                    var appointmentDate = details && details.date ? details.date : info.event.start.toLocaleDateString();
+
+                    var statusText = details && details.status;
+
+                    var message = "APPOINTMENT DETAILS: \n" + 
+                    "----------------------------------\n" +
+                    "Patient: " + details.patient_name +"\n" +
+                    "Doctor: " + details.doctor + "\n" + 
+                    "Reason: " + details.reason + "\n" +
+                    "Date: " + appointmentDate + "\n" +
+                    "Time: " + details.time + "\n" +
+                    "STATUS: " + statusText;
+                    alert(message);
+                }
+
+            });
+            
+            calendar.render();
+            setInterval(function() {calendar.refetchEvents();}, 5000);
+        });
+    </script>
+
+</body>
+</html>

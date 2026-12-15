@@ -1,0 +1,9 @@
+# Clinician portal: Node-RED with Dashboard 2.0 and the portal flow already in place
+FROM nodered/node-red:5.0.8
+
+# Dashboard 2.0 nodes, installed next to Node-RED (not in /data)
+RUN npm install --no-audit --no-fund --omit=dev @flowfuse/node-red-dashboard@1.33.0
+
+# Default flow: Docker copies it into the node_red_data volume only when the volume is new,
+# so an existing volume keeps its own flow
+COPY --chown=node-red:node-red nodred_doctor_portal.json /data/flows.json

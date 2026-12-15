@@ -1,0 +1,499 @@
+{
+    "config": {
+        "mqtt": {
+            "broker_host": "message_broker",
+            "broker_port": 1883,
+            "topics": {
+                "sensors": "iothealth/+/sensors",
+                "stats": "iothealth/+/stats",
+                "patient_alert": "clinician/patient/+/alert",
+                "unknown_sensor": "iothealth/missing/alerts",
+                "appointment_request": "clinician/patient/appointments/request",
+                "appointment_cancelled": "clinician/patient/appointments/cancelled",
+                "appointment_confirmation": "clinician/patient/+/appointments/confirmation",
+                "appointment_rejection": "clinician/patient/+/appointments/rejection",
+                "appointment_cancellation": "clinician/patient/+/appointments/cancellation",
+                "visit_booking": "clinician/patient/+/visits/booking",
+                "visit_rejection": "clinician/patient/+/visits/rejection",
+                "visit_cancellation": "clinician/patient/+/visits/cancellation"
+            },
+            "subscribe_topic_sensors": "iothealth/+/sensors",
+            "subscribe_topic_stats": "iothealth/+/stats"
+        },
+        "services": {
+            "catalog": "http://catalog:8080",
+            "sensor_connector": "http://sensor-connector:5003",
+            "timeseries_adaptor": "http://timeseries-adaptor:5001",
+            "data_processor": "http://dataprocessor:5002",
+            "thingspeak_forwarder": "http://thingspeak_forwarder:5004",
+            "calendar": "http://calendar-app:5000",
+            "clinician_portal": "http://clinician-portal:1880"
+        }
+    },
+    "doctors": [
+        {
+            "doctorID": "doc001",
+            "name": "Luca Bianco",
+            "username": "luca.bianco",
+            "password": "luca",
+            "thingspeak": {
+                "account_id": "mwa0000038888119",
+                "user_api_key": "ZBM4IM7LRT0J6OTF",
+                "channels": [
+                    "3518229",
+                    "3546491",
+                    "3564400"
+                ]
+            }
+        },
+        {
+            "doctorID": "doc002",
+            "name": "Matteo Rossi",
+            "username": "matteo.rossi",
+            "password": "matteo",
+            "thingspeak": {
+                "account_id": "mwa0000040090471",
+                "user_api_key": "YKGSO8F3UQZO17UZ",
+                "channels": [
+                    "3543009",
+                    "3564401"
+                ]
+            }
+        }
+    ],
+    "patients": [
+        {
+            "chatID": 1289459725,
+            "name": "Diana Giulia Cheban",
+            "birthdate": "24-08-2003",
+            "doctor": "Luca Bianco",
+            "sensorID": "sensor01",
+            "condition": "stress_palpitations",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [
+                {
+                    "medicine_name": "Magnesium supplement",
+                    "time": "12:05"
+                },
+                {
+                    "medicine_name": "Vitamin D",
+                    "time": "17:20"
+                }
+            ],
+            "appointments": [
+                {
+                    "date": "22-10-2026",
+                    "time": "10:00",
+                    "reason": "Blood pressure check",
+                    "status": "confirmed"
+                },
+                {
+                    "date": "18-11-2026",
+                    "reason": "Heart palpitations",
+                    "time": "10:20",
+                    "status": "confirmed"
+                },
+                {
+                    "date": "18-11-2026",
+                    "reason": "Follow-up ECG",
+                    "time": "08:25",
+                    "status": "confirmed"
+                }
+            ],
+            "notes": "Young patient with no known heart disease. Occasional palpitations related to stress and caffeine. Resting ECG normal. Blood pressure within normal range. Annual cardiology check-up recommended.",
+            "visits": [
+                {
+                    "visitID": "v1",
+                    "date": "12-09-2026",
+                    "time": "10:30",
+                    "reason": "Palpitations after coffee and during exam periods",
+                    "diagnosis": "Benign sinus tachycardia related to stress and caffeine. Resting ECG normal.",
+                    "therapy": "No drug therapy. Reduce caffeine intake, regular sleep and light aerobic exercise.",
+                    "notes": "Patient reassured. Repeat ECG if palpitations become more frequent or last longer.",
+                    "status": "completed"
+                }
+            ],
+            "thingspeak": {
+                "channel_id": "3518229",
+                "write_api_key": "P6LUDAAOB44DBJTK"
+            },
+            "alerts": [
+                {
+                    "message": "Your doctor confirmed your appointment on 18-11-2026 at 10:20.",
+                    "timestamp": "17:17:44"
+                },
+                {
+                    "message": "Your doctor confirmed your appointment on 18-11-2026 at 08:25.",
+                    "timestamp": "17:25:36"
+                }
+            ]
+        },
+        {
+            "chatID": 5673925451,
+            "name": "Matteo Costamagna",
+            "birthdate": "20-06-2003",
+            "doctor": "Matteo Rossi",
+            "sensorID": "sensor02",
+            "condition": "bradycardia",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 40,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [
+                {
+                    "date": "TBD",
+                    "time": "TBD",
+                    "reason": "Chest tightness after exertion",
+                    "status": "pending"
+                }
+            ],
+            "notes": "Young athlete. Athletic bradycardia (heart rate around 52 bpm), considered physiological. Yearly sports cardiology assessment with stress test.",
+            "visits": [],
+            "thingspeak": {
+                "channel_id": "3543009",
+                "write_api_key": "U4NLU4QC0PSE83OB"
+            },
+            "alerts": [
+                {
+                    "message": "You have an upcoming appointment TODAY with doctor Matteo Rossi. Reason: Chest tightness after exertion",
+                    "timestamp": "24-10-2026 18:20"
+                }
+            ]
+        },
+        {
+            "chatID": 6596242418,
+            "name": "Giovanni Giordano",
+            "birthdate": "05-12-2000",
+            "doctor": "Matteo Rossi",
+            "sensorID": "sensor03",
+            "condition": "anxiety_palpitations",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [
+                {
+                    "date": "TBD",
+                    "time": "TBD",
+                    "reason": "Palpitations at night",
+                    "status": "pending"
+                }
+            ],
+            "notes": "Reports nocturnal palpitations, likely anxiety-related. Previous ECG normal. 24-hour Holter monitoring recommended to exclude arrhythmias.",
+            "visits": [
+                {
+                    "visitID": "v1",
+                    "date": "08-09-2026",
+                    "time": "16:00",
+                    "reason": "Night-time palpitations",
+                    "diagnosis": "Occasional premature ventricular contractions, likely anxiety-related. Echocardiogram normal.",
+                    "therapy": "No medication for now. Relaxation techniques and limit caffeine and alcohol.",
+                    "notes": "24-hour Holter monitoring booked to confirm the frequency of the extra beats.",
+                    "status": "completed"
+                }
+            ]
+        },
+        {
+            "chatID": 7314628590,
+            "name": "Marco Moretti",
+            "birthdate": "09-10-2001",
+            "doctor": "Luca Bianco",
+            "sensorID": "sensor04",
+            "condition": "healthy",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [
+                {
+                    "date": "12-11-2026",
+                    "time": "10:30",
+                    "reason": "Tachycardia when I climb stairs",
+                    "status": "confirmed"
+                }
+            ],
+            "notes": "Healthy patient, no cardiovascular risk factors. Normal heart rate and blood pressure. Routine cardiology screening only.",
+            "visits": []
+        },
+        {
+            "chatID": 6082947315,
+            "name": "Tommaso Maldini",
+            "birthdate": "29-11-2002",
+            "doctor": "Luca Bianco",
+            "sensorID": "sensor05",
+            "condition": "healthy",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [
+                {
+                    "date": "12-11-2026",
+                    "time": "11:30",
+                    "reason": "Left arm pain for a few days",
+                    "status": "confirmed"
+                }
+            ],
+            "notes": "Young patient, no cardiovascular risk factors. Normal heart rate and blood pressure. Recent left arm pain, probably musculoskeletal: ECG to rule out cardiac causes.",
+            "visits": []
+        },
+        {
+            "chatID": 3366998855,
+            "name": "Ugo Tommasi",
+            "birthdate": "08-03-2004",
+            "doctor": "Matteo Rossi",
+            "sensorID": "sensor06",
+            "condition": "renal_failure",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 110
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 175
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 120
+                }
+            },
+            "reminders": [
+                {
+                    "medicine_name": "sleeping pill",
+                    "time": "22:30"
+                },
+                {
+                    "medicine_name": "vitamins",
+                    "time": "15:10"
+                },
+                {
+                    "medicine_name": "paracetamol",
+                    "time": "11:17"
+                }
+            ],
+            "appointments": [
+                {
+                    "date": "07-10-2026",
+                    "time": "15:30",
+                    "reason": "ECG check",
+                    "status": "confirmed"
+                }
+            ],
+            "notes": "Chronic kidney disease, high cardiovascular risk. Monitor blood pressure and potassium levels. Periodic ECG to check for arrhythmias. Avoid nephrotoxic drugs.",
+            "visits": []
+        },
+        {
+            "chatID": 463308626,
+            "name": "Lorenzo De Laurentis",
+            "birthdate": "09-10-2001",
+            "doctor": "Luca Bianco",
+            "sensorID": "sensor07",
+            "condition": "healthy",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [],
+            "notes": "Healthy young patient, no known cardiovascular disease. Routine monitoring.",
+            "visits": [],
+            "thingspeak": {
+                "channel_id": "3564400",
+                "write_api_key": "1AIIZ85KR8PKUSTS",
+                "read_api_key": "4E4FI65ALLW64884"
+            }
+        },
+        {
+            "chatID": 2002722046,
+            "name": "Letizia Grassi",
+            "birthdate": "28-10-2002",
+            "doctor": "Luca Bianco",
+            "sensorID": "sensor08",
+            "condition": "healthy",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [
+                {
+                    "medicine_name": "Aspirin",
+                    "time": "20:00"
+                },
+                {
+                    "medicine_name": "Paracetamol",
+                    "time": "11:20"
+                }
+            ],
+            "appointments": [
+                {
+                    "date": "25-10-2026",
+                    "reason": "Lower back pain",
+                    "time": "08:10",
+                    "status": "confirmed"
+                }
+            ],
+            "notes": "Healthy young patient, no known cardiovascular disease. Occasional lower back pain. Routine monitoring.",
+            "visits": [],
+            "thingspeak": {
+                "channel_id": "3546491",
+                "write_api_key": "1OZWCHZG1QKTRF5F",
+                "read_api_key": "DK8F4DIZVE5JY6PC"
+            },
+            "alerts": [
+                {
+                    "message": "Your doctor confirmed your appointment on 25-10-2026 at 08:10.",
+                    "timestamp": "23-10-2026 11:08"
+                },
+                {
+                    "message": "You have an upcoming appointment TODAY with doctor Luca Bianco. Reason: Lower back pain",
+                    "timestamp": "25-10-2026 11:19"
+                }
+            ]
+        },
+        {
+            "chatID": 1064941262,
+            "name": "Elena Scalzo",
+            "birthdate": "30-01-2001",
+            "doctor": "Matteo Rossi",
+            "sensorID": "sensor09",
+            "condition": "healthy",
+            "thresholds": {
+                "heart_rate": {
+                    "min": 60,
+                    "max": 100
+                },
+                "body_temperature": {
+                    "min": 36.0,
+                    "max": 37.5
+                },
+                "blood_pressure_systolic": {
+                    "min": 90,
+                    "max": 140
+                },
+                "blood_pressure_diastolic": {
+                    "min": 60,
+                    "max": 90
+                }
+            },
+            "reminders": [],
+            "appointments": [],
+            "notes": "Healthy young patient, no known cardiovascular disease. Routine monitoring.",
+            "visits": [],
+            "thingspeak": {
+                "channel_id": "3564401",
+                "write_api_key": "LL6HA63X1D15ZQHG",
+                "read_api_key": "63CEMUT269JTI505"
+            }
+        }
+    ]
+}

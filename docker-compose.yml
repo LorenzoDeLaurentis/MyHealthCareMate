@@ -1,0 +1,131 @@
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: message_broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: unless-stopped
+
+  node-red:
+    # Node-RED 5.0.8 + Dashboard 2.0 + portal flow (Dockerfile.nodered)
+    build:
+      context: .
+      dockerfile: Dockerfile.nodered
+    container_name: clinician-portal
+    ports:
+      - "1880:1880"
+    volumes:
+      - node_red_data:/data
+    restart: unless-stopped
+
+  catalog:
+    build: .
+    init: true
+    command: python "catalog.py"
+    container_name: catalog
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./database.json:/app/database.json
+    restart: unless-stopped
+
+  telegram-bot:
+    build: .
+    init: true
+    command: python patient_control_telegram.py
+    container_name: telegram-bot
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  dataprocessor:
+    build: .
+    init: true
+    command: python dataprocessor.py
+    container_name: dataprocessor
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  thingspeak_forwarder:
+    build: .
+    init: true
+    command: python thingspeak_forwarder.py
+    container_name: thingspeak_forwarder
+    ports:
+      - "5004:5004"
+    environment:
+      HEALTH_CATALOG_URL: http://catalog:8080
+      MQTT_BROKER_HOST: mqtt-broker
+      MQTT_BROKER_PORT: "1883"
+      THINGSPEAK_WRITE_INTERVAL: "15"
+    depends_on:
+      - catalog
+      - mqtt-broker
+    restart: unless-stopped
+
+  timeseries-adaptor:
+    build: .
+    init: true
+    command: python timeseries_adaptor.py
+    container_name: timeseries-adaptor
+    volumes:
+      - timeseries_data:/data
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  reminder:
+    build: .
+    init: true
+    command: python reminder.py
+    container_name: reminder
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  vital-sign-alert:
+    build: .
+    init: true
+    command: python vital_sign_alert.py
+    container_name: vital-sign-alert
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  calendar-app:
+    build: .
+    init: true
+    command: python -u calendarApp.py
+    container_name: calendar-app
+    ports:
+      - "5000:5000"
+    depends_on:
+      - catalog
+    restart: unless-stopped
+
+  sensor-connector:
+    build: .
+    init: true
+    command: python sensor_connector.py
+    container_name: sensor-connector
+    ports:
+      - "5003:5003"
+    environment:
+      # "true" = frequent episodes for the demo; "false" = realistic frequencies
+      SIMULATION_DEMO_MODE: "true"
+      # Simulated sensor faults, discarded by the Sensor Connector; uncomment to disable
+      # SIMULATION_FAULTS: "false"
+    depends_on:
+      - catalog
+      - mqtt-broker
+    restart: unless-stopped
+
+volumes:
+  node_red_data:
+  mosquitto_data:
+    name: mosquitto_data   # created by compose if missing
+  timeseries_data:
